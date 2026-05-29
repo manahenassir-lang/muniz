@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Anara Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08090D;
+  --sidebar:#0D0E15;
+  --surface:#131520;
+  --surface-hover:#1A1D2C;
+  --border:#22263A;
+  --border-focus:#3B82F6;
+  --text:#F3F4F6;
+  --text-muted:#8E93AF;
+  --accent:#2563EB;
+  --accent-glow:rgba(37,99,235,0.15);
+  --success:#10B981;
+  --danger:#EF4444;
+  --radius-lg:16px;--radius-md:12px;--radius-sm:8px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;overflow:hidden}
+
+/* ANARA LEFT SIDEBAR NAVIGATION */
+.sidebar{width:260px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 1rem;gap:2rem;z-index:100}
+.brand{font-size:22px;font-weight:800;letter-spacing:-0.5px;color:var(--text);display:flex;align-items:center;gap:10px;padding-left:0.5rem}
+.brand span{background:linear-gradient(135deg, #3B82F6, #1D4ED8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-group{display:flex;flex-direction:column;gap:4px}
+.nav-label{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;padding-left:0.5rem;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px;color:var(--text-muted);background:transparent;border:none;border-radius:var(--radius-md);cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600;transition:all 0.2s;text-align:left;width:100%}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item.active{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.nav-item svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
+
+/* MAIN CONTENT CONSOLE */
+.main-layout{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.top-bar{height:65px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;background:var(--bg)}
+.view-title{font-size:16px;font-weight:700;color:var(--text)}
+
+/* CANVAS WRAPPER GRID */
+.workspace-grid{flex:1;display:grid;grid-template-columns:1fr 400px;overflow:hidden}
+.canvas-area{padding:2rem;overflow-y:auto;display:flex;flex-direction:column;gap:1.5rem}
+.sidebar-panel{background:var(--sidebar);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+
+/* ANARA CORE INPUT TILES */
+.control-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:8px}
+label{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px}
+textarea, select, input{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:all 0.2s;resize:none}
+textarea:focus, select:focus, input:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--accent-glow)}
+
+.action-btn{background:var(--accent);color:white;border:none;border-radius:var(--radius-md);padding:14px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.action-btn:hover:not(:disabled){background:#3B82F6;transform:translateY(-1px)}
+.action-btn:disabled{opacity:0.3;cursor:not-allowed}
+
+/* CONTENT CANVAS OUTPUT BOARD */
+.output-canvas{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);flex:1;min-height:300px;padding:2rem;position:relative;overflow-y:auto}
+.canvas-header{display:flex;justify-content:between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:1rem;margin-bottom:1.5rem}
+.canvas-title{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--text-muted);letter-spacing:1px}
+.canvas-body{font-size:15px;line-height:1.8;color:var(--text);white-space:pre-wrap}
+
+/* FLOATING UTILITIES */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-muted);gap:12px;text-align:center;padding:3rem}
+.empty-icon{font-size:32px}
+
+/* REALTIME SYSTEM MONITOR SIDEBAR */
+.panel-header{padding:1.5rem;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;color:var(--text)}
+.history-list{display:flex;flex-direction:column;padding:1rem;gap:8px}
+.history-item{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;cursor:pointer;transition:all 0.2s}
+.history-item:hover{border-color:var(--border-focus);background:var(--surface-hover)}
+.h-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-meta{font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between}
+
+/* SPINNER ELEMENTS */
+.loader-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 0;gap:12px}
+.spinner{width:28px;height:28px;border:2.5px solid var(--border);border-top-color:var(--border-focus);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* CHAT PLATFORM DESIGN SPEC */
+.chat-window{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.chat-messages{flex:1;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;overflow-y:auto}
+.bubble-row{display:flex;width:100%}
+.bubble-row.user{justify-content:flex-end}
+.bubble-row.assistant{justify-content:flex-start}
+.chat-bubble{max-width:80%;padding:12px 16px;border-radius:var(--radius-md);font-size:14px;line-height:1.6}
+.bubble-row.user .chat-bubble{background:var(--accent);color:white}
+.bubble-row.assistant .chat-bubble{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.chat-input-bar{padding:1rem;border-top:1px solid var(--border);display:flex;gap:10px}
+.chat-input-bar input{flex:1}
+
+.view-panel{display:none;height:100%}.view-panel.active{display:block}
+.copy-btn{background:var(--bg);border:1px solid var(--border);color:var(--text-muted);padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600}
+.copy-btn:hover{color:var(--text);border-color:var(--border-focus)}
+</style>
+</head>
+<body>
+
+  <!-- ANARA FIXED SYSTEM SIDEBAR -->
+  <div class="sidebar">
+    <div class="brand">✦ Anara<span>Core</span></div>
+    
+    <div class="nav-group">
+      <div class="nav-label">Engines</div>
+      <button class="nav-item active" id="btn-studio" onclick="switchView('studio')">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        Studio Canvas
+      </button>
+      <button class="nav-item" id="btn-chat" onclick="switchView('chat')">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Refraction Chat
+      </button>
+    </div>
+
+    <div class="nav-group" style="margin-top:auto">
+      <div class="nav-label">System State</div>
+      <div style="font-size:12px;padding-left:0.5rem;color:var(--success);font-weight:600;display:flex;align-items:center;gap:6px">
+        <span style="width:8px;height:8px;background:var(--success);border-radius:50%"></span> Fully Unrestricted
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKSPACE SYSTEM ROUTER -->
+  <div class="main-layout">
+    <div class="top-bar">
+      <div class="view-title" id="viewTitle">Studio Canvas Matrix</div>
+    </div>
+
+    <!-- VIEW 1: STUDIO CANVAS ENGINE -->
+    <div id="view-studio" class="view-panel active" style="height: calc(100vh - 65px);">
+      <div class="workspace-grid">
+        <div class="canvas-area">
+          
+          <div class="control-card">
+            <div class="form-group">
+              <label>Context Blueprint Parameters</label>
+              <textarea id="studioInput" style="height:100px" placeholder="Supply literature streams, system prompts, data matrices, or execution guides..."></textarea>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="form-group">
+                <label>Structural Formatting</label>
+                <select id="studioFormat">
+                  <option value="Executive Brief">Executive Summary Template</option>
+                  <option value="Granular Breakdown">Detailed Systemic Breakdown</option>
+                  <option value="Comparative Matrix">Structural Contrast Report</option>
+                  <option value="Heuristic Questions">Strategic Assessment Targets</option>
+                </select>
+              </div>
+              <div class="form-group" style="justify-content: flex-end;">
+                <button class="action-btn" onclick="executeStudio()">⚡ Run Production Framework</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="output-canvas">
+            <div class="canvas-header" style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="canvas-title">Active Render Output</span>
+              <button class="copy-btn" onclick="copyCanvas()">⎘ Copy Canvas</button>
+            </div>
+            <div class="canvas-body" id="canvasOutput">
+              <div class="empty-state">
+                <div class="empty-icon">☄️</div>
+                <div>Canvas idle. Inject prompt instructions above to process.</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT PANEL: ARCHIVE TRACKER -->
+        <div class="sidebar-panel">
+          <div class="panel-header">Production Matrix History</div>
+          <div class="history-list" id="historyLog">
+            <div style="text-align:center;color:var(--text-muted);font-size:12px;padding-top:2rem">No local tracks saved this session</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: REFRACTION CONVERSATION CHAT -->
+    <div id="view-chat" class="view-panel" style="height: calc(100vh - 65px);">
+      <div class="workspace-grid" style="grid-template-columns: 1fr;">
+        <div class="chat-window">
+          <div class="chat-messages" id="chatContainer">
+            <div class="bubble-row assistant">
+              <div class="chat-bubble">Conversation matrix initialized. Pose deep inquiries against text configurations or framework blueprints here.</div>
+            </div>
+          </div>
+          <div class="chat-input-bar">
+            <input type="text" id="chatInputField" placeholder="Query processing pipeline..." onkeydown="if(e=event,e.key==='Enter')sendChatMessage()"/>
+            <button class="action-btn" style="padding:0 24px" onclick="sendChatMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+let currentView='studio',historyCache=[],chatHistory=[];
+
+function switchView(v){
+  currentView=v;
+  document.getElementById('view-studio').classList.toggle('active',v==='studio');
+  document.getElementById('view-chat').classList.toggle('active',v==='chat');
+  document.getElementById('btn-studio').classList.toggle('active',v==='studio');
+  document.getElementById('btn-chat').classList.toggle('active',v==='chat');
+  document.getElementById('viewTitle').textContent=v==='studio'?'Studio Canvas Matrix':'Refraction Chat Engine';
+}
+
+async function executeStudio(){
+  const val=document.getElementById('studioInput').value.trim();
+  const format=document.getElementById('studioFormat').value;
+  if(!val)return;
+  
+  const out=document.getElementById('canvasOutput');
+  out.innerHTML=`<div class="loader-wrap"><div class="spinner"></div><div style="font-size:13px;color:var(--text-muted)">Running deep configuration pipelines...</div></div>`;
+  
+  try{
+    const system=`You are a masterful structural analytics engine. Provide clean, highly functional analytical breakdowns tailored directly to the format required. Use clear section frameworks.`;
+    const messages=[{role:'user',content:`Format Requested: ${format}\n\nCore Parameters:\n${val}`}];
+    
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system,messages})});
+    const data=await r.json();
+    const txt=data.content.map(c=>c.text||'').join('').trim();
+    
+    out.innerHTML=txt;
+    historyCache.unshift({title:`[${format}] ${val.substring(0,30)}...`,body:txt,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+    renderHistory();
+  }catch(e){
+    out.innerHTML=`<div style="color:var(--danger);font-size:14px;padding:1rem">Execution Error: ${e.message}</div>`;
+  }
+}
+
+function renderHistory(){
+  const container=document.getElementById('historyLog');
+  if(historyCache.length===0){container.innerHTML='<div style="text-align:center;color:var(--text-muted);font-size:12px;padding-top:2rem">No local tracks saved this session</div>';return}
+  container.innerHTML=historyCache.map((h,i)=>`<div class="history-item" onclick="loadHistoryItem(${i})"><div class="h-title">${h.title}</div><div class="h-meta"><span>Matrix Block</span><span>${h.time}</span></div></div>`).join('');
+}
+function loadHistoryItem(i){const item=historyCache[i];if(!item)return;switchView('studio');document.getElementById('canvasOutput').innerHTML=item.body;}
+function copyCanvas(){const txt=document.getElementById('canvasOutput').innerText;navigator.clipboard.writeText(txt);const b=document.querySelector('.copy-btn');b.textContent='✓ Copied!';setTimeout(()=>b.textContent='⎘ Copy Canvas',2000)}
+
+async function sendChatMessage(){
+  const f=document.getElementById('chatInputField');const msg=f.value.trim();if(!msg)return;
+  f.value='';
+  const container=document.getElementById('chatContainer');
+  container.innerHTML+=`<div class="bubble-row user"><div class="chat-bubble">${msg.replace(/</g,'&lt;')}</div></div>`;
+  container.scrollTop=container.scrollHeight;
+  chatHistory.push({role:'user',content:msg});
+  
+  const tid='t'+Date.now();
+  container.innerHTML+=`<div class="bubble-row assistant" id="${tid}"><div class="chat-bubble">Processing refraction pathways...</div></div>`;
+  container.scrollTop=container.scrollHeight;
+  
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:'You are a technical chatbot guide inside an elegant production workspace.',messages:chatHistory})});
+    const data=await r.json();
+    const txt=data.content.map(c=>c.text||'').join('').trim();
+    document.getElementById(tid).remove();
+    container.innerHTML+=`<div class="bubble-row assistant"><div class="chat-bubble">${txt}</div></div>`;
+    chatHistory.push({role:'assistant',content:txt});
+  }catch(e){
+    document.getElementById(tid).remove();
+    container.innerHTML+=`<div class="bubble-row assistant"><div class="chat-bubble" style="color:var(--danger)">Error checking track pipeline.</div></div>`;
+  }
+  container.scrollTop=container.scrollHeight;
+}
+</script>
+</body>
+</html>
